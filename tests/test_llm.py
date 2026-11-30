@@ -111,3 +111,24 @@ def test_wall_time_does_not_double_count_parallel_calls():
     llm.map(lambda i: llm.chat("sys", str(i), schema=Answer), range(4), workers=2)
     assert llm.stats["live_seconds"] > 0.7      # 4 calls x 0.2 s of latency
     assert 0.3 < llm.wall_seconds() < 0.7       # but only about 0.4 s of wall time
+
+
+def test_cache_refuses_answers_made_with_other_settings(tmp_path):
+    FakeLLM(lambda p: GOOD, cache_dir=tmp_path, num_predict=1024).chat("sys", "u", schema=Answer)
+    llm = FakeLLM(lambda p: GOOD, cache_dir=tmp_path, num_predict=2048)
+    assert not llm.chat("sys", "u", schema=Answer).cached          # other output limit: call again
+    llm2 = FakeLLM(lambda p: GOOD, cache_dir=tmp_path, num_predict=2048, seed=1)
+    assert not llm2.chat("sys", "u", schema=Answer).cached         # other seed: call again
+    llm3 = FakeLLM(lambda p: GOOD, cache_dir=tmp_path, num_predict=2048, seed=1)
+    llm3._digests["fake-model"] = "other-weights"
+    assert not llm3.chat("sys", "u", schema=Answer).cached         # other model weights: call again
+
+
+def test_cache_accepts_answers_saved_before_settings_were_recorded(tmp_path):
+    llm = FakeLLM(lambda p: GOOD, cache_dir=tmp_path)
+    llm.chat("sys", "u", schema=Answer)
+    path = next(tmp_path.rglob("*.json"))
+    old = json.loads(path.read_text(encoding="utf-8"))
+    old.pop("meta")
+    path.write_text(json.dumps(old), encoding="utf-8")
+    assert FakeLLM(lambda p: pytest.fail("should use the cache"), cache_dir=tmp_path).chat("sys", "u", schema=Answer).cached

@@ -30,7 +30,7 @@ COLOR = {"B1": "#8a8985", "B2": "#b9b8b3", "B3": "#eb6834", "B4": "#1baf7a", "B5
          "LearnedCounsel": "#2a78d6"}
 RUNS = {"B1": "b1_main", "B2": "b2_A", "B3": "b3_main", "B4": "b4_main", "B5": "b5_B",
         "LearnedCounsel": "learnedcounsel_main"}
-ABLATIONS = [("Full system", "learnedcounsel_ablation"), ("(a) no skeptic", "learnedcounsel_no_skeptic_ablation"),
+ABLATIONS = [("Full system", "learnedcounsel_ablation"), ("(a) no skeptic", "learnedcounsel_no_skeptic_r1_ablation"),
              ("(b) no router", "learnedcounsel_no_router_ablation"),
              ("(c) no consults", "learnedcounsel_no_consults_ablation"),
              ("(d) one general specialist", "learnedcounsel_single_specialist_ablation"),

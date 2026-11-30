@@ -42,7 +42,8 @@ LEDGER = Path("results/runtime_ledger.csv")
 # LearnedCounsel variants for the ablations (a)-(e) and optimization sweeps (f)-(g).
 VARIANTS = {
     "full": {},
-    "no_skeptic": {"use_skeptic": False},                 # (a)
+    "no_skeptic": {"use_skeptic": False},                 # (a) as first run: also allows one extra reopen round
+    "no_skeptic_r1": {"use_skeptic": False, "max_rounds": 1},  # (a) fixed: at most 2 coordinator calls, like full
     "no_router": {"use_router": False},                   # (b)
     "no_consults": {"use_consults": False},               # (c)
     "single_specialist": {"single_specialist": True},     # (d)
@@ -219,8 +220,9 @@ def main():
         metrics["llm_stats"] = llm.stats
         metrics["posts_with_invalid_output"] = int((~costs["valid"]).sum())
         if "evidence_valid" in preds:
-            ev = preds.loc[preds["pred"] == 1, "evidence_valid"].dropna()
-            metrics["evidence_validity_rate"] = float(ev.astype(bool).mean()) if len(ev) else None
+            # every positive label counts; one without a quote (blank) counts as unsupported
+            ev = preds.loc[preds["pred"] == 1, "evidence_valid"].astype(str).eq("True")
+            metrics["evidence_validity_rate"] = float(ev.mean()) if len(ev) else None
         if args.system == "learnedcounsel":
             cases = load_cases(TRANSCRIPT_DIR / run_name, posts["post_id"])
             metrics["debate"] = debate_metrics(cases, known_labels(sets["set_b"]))

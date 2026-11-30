@@ -1,0 +1,17 @@
+Running learnedcounsel_no_skeptic_r1 on 60 posts (ablation), 2 at a time; 1.6 h of compute budget left
+  5/60 posts, 2s elapsed
+  10/60 posts, 2s elapsed
+  15/60 posts, 2s elapsed
+  20/60 posts, 3s elapsed
+  25/60 posts, 3s elapsed
+  30/60 posts, 47s elapsed
+  35/60 posts, 90s elapsed
+  40/60 posts, 139s elapsed
+  45/60 posts, 180s elapsed
+  50/60 posts, 247s elapsed
+  55/60 posts, 301s elapsed
+  60/60 posts, 324s elapsed
+Saved results\learnedcounsel_no_skeptic_r1_ablation
+  Set A (5 items): mean accuracy 1.000
+  Set B (60 posts, 185 labels): micro-F1 0.882 [0.834, 0.922], P 0.942, R 0.829, macro-F1 0.863, exact 0.633
+  Per post: 7.8 calls, 8280 in / 1948 out; this run 321s of model time, 432/470 calls cached; invalid posts 0, repairs 0, evidence validity 0.9347826086956522

@@ -66,6 +66,7 @@ class LLMClient:
         self.keep_alive = keep_alive
         self._lock = threading.Lock()
         self._active, self._active_since, self._wall = 0, 0.0, 0.0   # for wall_seconds()
+        self._digests = {}
         self.stats = dict(calls=0, cached_calls=0, tokens_in=0, tokens_out=0,
                           model_seconds=0.0, live_seconds=0.0, repair_retries=0,
                           invalid_after_retry=0, ctx_warnings=0)
@@ -80,7 +81,10 @@ class LLMClient:
         schema_json = schema.model_json_schema() if schema else None
         key = self._cache_key(model, messages, schema_json, temperature, sample_id)
 
+        meta = self._meta(model, sample_id)
         cached = self._cache_load(key)
+        if cached is not None and cached.pop("meta", meta) != meta:
+            cached = None   # same prompt, but other generation settings or model weights: call again
         if cached is not None:
             result = LLMResult(**cached, cached=True)
             self._record(result)
@@ -110,7 +114,7 @@ class LLMClient:
         result = LLMResult(parsed=parsed, raw=resp["message"]["content"], tokens_in=tokens_in,
                            tokens_out=tokens_out, latency=latency, attempts=attempts,
                            valid=error is None)
-        self._cache_save(key, result)
+        self._cache_save(key, result, meta)
         self._record(result)
         return result
 
@@ -223,6 +227,17 @@ class LLMClient:
                           sort_keys=True)
         return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
+    def _meta(self, model, sample_id):
+        """Settings that change the answer but are not in the cache key. Answers cached before
+        2026-11-30 have no meta and are accepted (they all used seed 448 + sample_id and the same weights)."""
+        return {"seed": self.seed + sample_id, "num_predict": self.num_predict, "model_digest": self._digest(model)}
+
+    def _digest(self, model):
+        if model not in self._digests:
+            tags = requests.get(self.url + "/api/tags", timeout=10).json()["models"]
+            self._digests[model] = next((m["digest"] for m in tags if m["name"] == model), None)
+        return self._digests[model]
+
     def _cache_path(self, key):
         return self.cache_dir / key[:2] / f"{key}.json"
 
@@ -234,13 +249,14 @@ class LLMClient:
             return json.loads(path.read_text(encoding="utf-8"))
         return None
 
-    def _cache_save(self, key, result):
+    def _cache_save(self, key, result, meta):
         if self.cache_dir is None:
             return
         path = self._cache_path(key)
         path.parent.mkdir(parents=True, exist_ok=True)
         data = asdict(result)
         data.pop("cached")
+        data["meta"] = meta
         tmp = path.with_suffix(".tmp")  # write-then-rename, so a crash never leaves half a file
         tmp.write_text(json.dumps(data), encoding="utf-8")
         os.replace(tmp, path)
@@ -263,6 +279,7 @@ class FakeLLM(LLMClient):
         super().__init__(url="http://fake", model="fake-model", cache_dir=cache_dir, **kwargs)
         self.reply_fn = reply_fn
         self.payloads = []
+        self._digests = {"fake-model": "fake-digest"}
 
     def _post(self, payload):
         self.payloads.append(payload)

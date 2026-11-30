@@ -1,22 +1,22 @@
 """LearnedCounsel demo.   Run:  .venv/Scripts/python -m streamlit run app.py
 
 The case file fills in live while the agents work. Everything runs locally through Ollama.
-Preset stories use the disk cache, so the live demo is fast. Stories typed in by a visitor are
-never written to disk: no cache, and the transcript goes to a temporary folder that is deleted.
+Preset stories use the disk cache, so the live demo is fast. For a story typed in by a visitor,
+LearnedCounsel saves nothing: no cache entry and no transcript. (Ollama and the operating system
+run locally; we have not audited whether they write anything themselves.)
 """
 import html
 import json
 import re
-import tempfile
 import time
 from pathlib import Path
 
 import streamlit as st
 
-from src import orchestrator
 from src.data import load_config
 from src.llm import client_from_config
 from src.orchestrator import Settings, run_case
+from src.experiments import VARIANTS
 from src.schemas import CATEGORIES
 
 DISCLAIMER = ("**This is not legal advice.** LearnedCounsel is a class project that sorts stories into legal "
@@ -66,15 +66,21 @@ def show_message(m):
             st.write("Nothing in my area.")
         for q in o.get("consult_requests", []):
             st.write(f"🔎 Asks for {SPECIALIST[q['specialist']]}: {q['reason']}")
+    elif agent == "scout":
+        st.write("Reads the whole story on its own: " +
+                 (", ".join(nice(c) for c, v in o.items() if v["present"]) or "nothing") +
+                 ". The specialists will be asked wherever they disagree.")
     elif agent == "skeptic":
-        for c in o["challenges"]:
+        challenges = o.get("challenges", [])   # v2's skeptic only looks for misses
+        for c in challenges:
             st.write(f"❓ Challenges **{nice(c['category'])}** ({nice(c['type'])}): {c['argument']}")
         for c in o["possible_misses"]:
             st.write(f"👀 Possible miss **{nice(c['category'])}**: {c['reason']}")
-        if not o["challenges"] and not o["possible_misses"]:
+        if not challenges and not o["possible_misses"]:
             st.write("No objections.")
-        st.caption("A challenge is passed on only if the claim's confidence is below the threshold "
-                   "or its quote is not in the story.")
+        if "challenges" in o:
+            st.caption("A challenge is passed on only if the claim's confidence is below the threshold "
+                       "or its quote is not in the story.")
     elif agent.startswith("rebuttal"):
         st.write(f"**{o['decision'].capitalize()}** → {'present' if o['present'] else 'absent'}: {o['response']}")
     elif agent == "coordinator":
@@ -84,7 +90,11 @@ def show_message(m):
     st.divider()
 
 
-def analyze(story, is_preset):
+VERSIONS = {"v2 (Scout, no router; tested on fresh posts)": "v2_both",
+            "v1 (router and skeptic; main evaluation)": "full"}
+
+
+def analyze(story, is_preset, variant):
     cfg = load_config()
     llm = client_from_config(cfg, cache_dir="cache/llm" if is_preset else None)
     left, right = st.columns([1, 1])
@@ -107,11 +117,10 @@ def analyze(story, is_preset):
         status.update(label=f"{message['agent']} finished")
 
     lc = cfg["learnedcounsel"]
-    settings = Settings(variant="demo", tau=lc["tau"], max_rounds=lc["max_rounds"], on_event=on_event)
+    params = {"tau": lc["tau"], "max_rounds": lc["max_rounds"], **VARIANTS[variant]}
+    settings = Settings(variant="demo", on_event=on_event, save_transcript=False, **params)
     start = time.time()
-    with tempfile.TemporaryDirectory() as tmp:   # the transcript of the demo is not kept
-        orchestrator.TRANSCRIPT_DIR = Path(tmp)
-        case = run_case(llm, "demo", story, settings)
+    case = run_case(llm, "demo", story, settings)
     elapsed = time.time() - start
     status.update(label="Done", state="complete", expanded=True)
 
@@ -122,7 +131,7 @@ def analyze(story, is_preset):
 
     st.header("Result")
     a, b = st.columns([1, 2])
-    a.metric("Urgency", case.final["urgency"])
+    a.metric("Urgency (not evaluated)", case.final["urgency"])
     b.markdown("**Legal issues:** " + (", ".join(nice(c) for c in labels) or "none found"))
     for c, cl in present.items():
         quote = f"“{cl.evidence_quote}”" if cl.present and cl.evidence_quote else "(no quote)"
@@ -136,7 +145,8 @@ def analyze(story, is_preset):
         st.subheader("What the debate changed")
         for d in changed:
             who = {"challenge": "Skeptic's challenge", "possible_miss": "Skeptic's possible miss",
-                   "reopen": "Coordinator's question"}[d["kind"]]
+                   "reopen": "Coordinator's question", "scout_add": "Scout's reading",
+                   "scout_drop": "Scout's question"}[d["kind"]]
             st.write(f"- **{nice(d['category'])}**: {'present' if d['before'] else 'absent'} → "
                      f"{'present' if d['after'] else 'absent'} ({who}: {d['question']})")
 
@@ -149,7 +159,7 @@ def analyze(story, is_preset):
     cached = sum(m["cached"] for m in msgs)
     st.caption(f"Everything ran locally with {llm.model} through Ollama; nothing left this computer. "
                + (f"{cached} of {len(msgs)} answers came from the saved preset run, so 'model time' is the original time. "
-                  if cached else "") + ("" if is_preset else "Your story was not saved."))
+                  if cached else "") + ("" if is_preset else "LearnedCounsel did not save your story."))
 
 
 def about():
@@ -178,6 +188,7 @@ def main():
     with info:
         about()
     with demo:
+        version = st.radio("Version", list(VERSIONS), horizontal=True)
         choice = st.radio("Story", [p["title"] for p in PRESETS] + [OWN], horizontal=True)
         preset = next((p for p in PRESETS if p["title"] == choice), None)
         story = st.text_area("Tell the story in your own words", value=preset["story"] if preset else "",
@@ -186,7 +197,8 @@ def main():
             if not story.strip():
                 st.error("Please write a story first.")
             else:
-                analyze(story.strip(), is_preset=bool(preset) and story.strip() == preset["story"].strip())
+                analyze(story.strip(), is_preset=bool(preset) and story.strip() == preset["story"].strip(),
+                        variant=VERSIONS[version])
 
 
 main()

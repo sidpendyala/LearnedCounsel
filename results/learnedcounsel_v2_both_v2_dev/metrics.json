@@ -48,7 +48,7 @@
     "ctx_warnings": 0
   },
   "posts_with_invalid_output": 1,
-  "evidence_validity_rate": 0.9587628865979382,
+  "evidence_validity_rate": 0.9489795918367347,
   "debate": {
     "challenge": {
       "count": 0,
@@ -501,5 +501,6 @@
         ]
       }
     }
-  }
+  },
+  "evidence_validity_rate_before_2026_11_30_fix": 0.9587628865979382
 }

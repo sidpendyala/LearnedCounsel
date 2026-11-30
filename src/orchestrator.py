@@ -32,6 +32,7 @@ class Settings:
     single_specialist: bool = False     # ablation (d)
     specialist_model: str | None = None # experiment (g); None = main model
     few_shot: bool = False              # experiment (h)
+    save_transcript: bool = True        # the demo turns this off
     scout_mode: str = "off"             # v2: off, "add" (scout may only add issues) or "both" (add or question)
     skeptic_misses_only: bool = False   # v2: the skeptic raises possible misses, no challenges
     safe_note: bool = False             # v2: stricter "no legal advice" rule for the referral note
@@ -82,7 +83,8 @@ def run_case(llm, post_id, text, s):
         decision = agents.coordinator(llm, case, s, round_, s.max_rounds - round_)
 
     finalize(case, decision, round_)
-    save_transcript(case, s.variant)
+    if s.save_transcript:
+        save_transcript(case, s.variant)
     return case
 
 
@@ -119,7 +121,8 @@ def learnedcounsel_post(llm, post_id, text, settings):
         rows.append({"post_id": post_id, "category": c, "pred": int(pred),
                      "confidence": case.final["confidences"][c],
                      "evidence_quote": cl.evidence_quote if has_quote else "",
-                     "evidence_valid": cl.evidence_valid if has_quote else None})
+                     # a label the coordinator added without any specialist's quote is unsupported
+                     "evidence_valid": cl.evidence_valid if has_quote else (False if pred else None)})
     rebuttals = [d for d in case.debate if d["type"] == "rebuttal"]
     msgs = case.messages
     cost = {"post_id": post_id, "calls": sum(m["attempts"] for m in msgs),

@@ -17,7 +17,7 @@ LearnedCounsel reads a person's story and outputs (1) which of 16 legal issue ca
 Details: `report/REPORT_DRAFT.md`, figures in `figures/`, running log in `NOTES.md`.
 
 ## Setup (Windows, Git Bash; NVIDIA GPU with 8 GB)
-1. Install [Ollama](https://ollama.com) (we used 0.40.17) and Python 3.11. No accounts, API keys or cloud models are used.
+1. Install [Ollama](https://ollama.com) (reported runs: 0.40.17; the last fixes and demo presets: 0.40.19) and Python 3.11. No accounts, API keys or cloud models are used.
 2. Run:
 ```
 ollama pull qwen3:8b
@@ -31,7 +31,7 @@ py -3.11 -m venv .venv
 ## Reproduce each result
 | Result | Command |
 |---|---|
-| Demo | `.venv/Scripts/python -m streamlit run app.py` |
+| Demo (v1 or v2, chosen on the page) | `.venv/Scripts/python -m streamlit run app.py` |
 | B1 (TF-IDF) | `.venv/Scripts/python -m src.experiments --system b1` |
 | All other main runs, ablations, latency, (g), (h) | `bash scripts/run_all.sh` (about 16 h on our laptop) |
 | v2: choose a candidate on dev posts | `bash scripts/run_v2_dev.sh` |
@@ -56,4 +56,4 @@ Runs are resumable (LLM calls are cached in `cache/`, which is not in git) and s
 | `src/figures.py`, `app.py`, `prompts/` | Figures; demo; every prompt as editable Markdown |
 
 ## Data, license, privacy
-Posts come from the Learned Hands tasks of LegalBench (Guha et al., 2023), license **CC BY-NC-SA 4.0**; see `data/DATA_CARD.md`. Files in `results/` and `figures/` contain short excerpts of these posts and are shared under the same license. The demo never writes a visitor's story to disk and turns off Streamlit's usage statistics. References: `report/REFERENCES.md`.
+Posts come from the Learned Hands tasks of LegalBench (Guha et al., 2023), license **CC BY-NC-SA 4.0**; see `data/DATA_CARD.md`. Files in `results/` and `figures/` contain short excerpts of these posts and are shared under the same license. For a story typed into the demo, LearnedCounsel writes nothing to disk (no cache, no transcript); Ollama and the operating system were not audited. Streamlit's usage statistics are off. References: `report/REFERENCES.md`.

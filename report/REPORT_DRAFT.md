@@ -10,7 +10,7 @@ We built a team of AI agents that reads a person's story and finds which of 16 l
 ## 1. Problem, and why multiple agents
 
 ### 1.1 The problem
-Low-income Americans get no or not enough legal help for 92% of the civil legal problems that substantially affect them [4]. One bottleneck is **issue spotting**: people tell stories ("my landlord kept my deposit and now my boss might fire me"), but legal help is organized by category. A story often contains several issues, and the person may not know any of their names. LearnedCounsel outputs the categories with quoted evidence, an urgency level and a short referral note. It does not give legal advice.
+Low-income Americans get no or not enough legal help for 92% of the civil legal problems that substantially affect them [4]. One bottleneck is **issue spotting**: people tell stories ("my landlord kept my deposit and now my boss might fire me"), but legal help is organized by category. A story often contains several issues, and the person may not know any of their names. LearnedCounsel outputs the categories with quoted evidence, an urgency level and a short referral note. It does not give legal advice. Only the categories are evaluated against labels; the urgency level is an unevaluated output shown in the demo.
 
 ### 1.2 Why local models
 These stories can contain immigration status, abuse, debts and health details. A system that runs on one laptop with an open model can be used at no cost and without sending the stories to a third party. This sharpens the research question: **can collaboration make a small local model good enough?**
@@ -51,10 +51,11 @@ Agents communicate only through a **case file** validated with pydantic. Special
 ### 2.3 Implementation
 Python 3.11, Ollama 0.40.17, `qwen3:8b` [6] (8.2B parameters, 4-bit Q4_K_M, thinking off, context 8,192, temperature 0), on an NVIDIA RTX 4070 Laptop GPU (8 GB), AMD Ryzen 7 8845HS and 32 GB RAM. The model runs 100% on the GPU. Key parts:
 - **Structured outputs:** a JSON schema for every call, pydantic validation, one repair retry. In the main run, 3 of 3,292 calls needed a repair and 1 stayed invalid (a runaway intake reply); in that case the system used default intake notes.
-- **Evidence check:** quotes must appear in the post (ignoring case, punctuation, whitespace, HTML entities). One re-prompt raised validity from 80.3% of specialists' first answers to 95.4% of final positive labels.
-- **Disk cache** keyed by model, messages, schema, temperature and sample: interrupted runs resume, and ablations reuse unchanged calls.
+- **Evidence check:** quotes must appear in the post (ignoring case, punctuation, whitespace, HTML entities). One re-prompt raised validity from 80.3% of specialists' first answers to 94.9% of final positive labels (a label the coordinator adds without any specialist's quote counts as unsupported).
+- **Disk cache** keyed by model, messages, schema, temperature and sample, also recording seed, output limit and model digest: interrupted runs resume, and ablations reuse unchanged calls.
 - **Runtime budget** across all runs, a context-length check before and after every call, and transcripts of every message.
-- **Tests:** 40 unit tests run with a fake model, without Ollama.
+- **Tests:** 46 unit tests run with a fake model, without Ollama.
+- **Versions:** all reported runs used Ollama 0.40.17. Ollama then updated itself to 0.40.19, which was used only for the corrected skeptic ablation and the demo presets (same model weights; 10 replayed calls gave identical labels).
 
 ### 2.4 Version 2
 After the first evaluation we changed four things (Section 3.6): no router; a **Scout** that reads all 16 categories independently, whose disagreements with the specialists become questions; a skeptic that raises possible misses only; a stricter rule for the referral note.
@@ -102,7 +103,7 @@ Set A: accuracy per category, averaged. Set B: micro and macro F1, precision, re
 1. **No baseline that covers all 16 labels was beaten significantly, and B4 finds more issues.** Our hypothesis about recall on multi-issue posts is not supported: for 3+ issues, recall is 0.833 (LearnedCounsel), 0.854 (B3), 0.906 (B4).
 2. **Cost:** 11,619 tokens and 70.7 s per post, against 1,465 tokens and 11.3 s for B3.
 3. **Voting adds nothing:** B5 differs from B3 on 10 of 1,920 labels. At temperature 0.7 the model gives nearly the same answer every time.
-4. **Evidence is the strength:** 95.4% of LearnedCounsel's quotes are verbatim, 92.0% for B3 and 60.6% for B4 (all 342 posts).
+4. **Evidence is the strength:** 94.9% of LearnedCounsel's positive labels have a verbatim quote, 92.0% for B3 and 60.6% for B4 (all 342 posts).
 
 ![Per-category F1](../figures/fig6_category_heatmap.png)
 *Figure 3. F1 per category on Set A (15 items per cell).*
@@ -120,7 +121,7 @@ Set A: accuracy per category, averaged. Set B: micro and macro F1, precision, re
 - **Router (b):** calling all five specialists raises recall by 0.043 [+0.000, +0.087] and lowers precision by 0.031. On the 120 posts, LearnedCounsel missed 39 known issues: 17 where the specialist looked and said absent, 15 where it was never called, 7 found first and lost in the debate.
 - **Specialization (d):** one general specialist is lower by 0.043 [−0.089, +0.004]; not significant.
 - **Debate (e):** without it recall drops by 0.051 [−0.098, −0.008]. On these 60 posts the first pass scores F1 0.844 and the debate lifts it to 0.877, mainly through the coordinator's questions.
-- **Skeptic (a):** removing it changes F1 by +0.005 [−0.021, +0.034]. Over all 342 posts, 34 of 166 challenges flipped a label; 5 of these labels are known and all 5 flips were wrong. Possible misses were accepted 53 of 68 times, and 18 of the 20 with a known label were right.
+- **Skeptic (a):** removing it changes F1 by +0.005 [−0.015, +0.029]. This run keeps one debate round, so the coordinator gets at most 2 calls per post as in the full system. Our first version of this ablation let the coordinator reopen twice (20 of 60 posts got 3 coordinator calls) and gave +0.005 [−0.021, +0.034]. Over all 342 posts, 34 of 166 challenges flipped a label; 5 of these labels are known and all 5 flips were wrong. Possible misses were accepted 53 of 68 times, and 18 of the 20 with a known label were right.
 - **τ (f):** 0.5, 0.7, 0.9 give F1 0.891, 0.882, 0.877. We keep the pre-selected 0.9.
 - **4B specialists (g):** F1 −0.061 [−0.111, −0.008], recall −0.103 [−0.176, −0.018]. **Few-shot (h):** −0.008 [−0.048, +0.035].
 - **Different mistakes:** on these 60 already scored posts, the union of LearnedCounsel and B3 would reach F1 0.922. This is a diagnosis, not a result, and it motivated v2.
@@ -135,7 +136,7 @@ The design, three candidates, the selection rule and the primary comparison were
 |---|---|---|---|---|---|---|---|---|
 | B3 | 0.906 | 0.967 | 0.853 | 0.768 | 2.67 | 5 | 90.8% | 1,449 |
 | B4 | 0.920 | 0.928 | 0.912 | 0.875 | 3.42 | 12 | 62.0% | 2,528 |
-| LearnedCounsel v1 | 0.911 | 0.949 | 0.876 | 0.804 | 2.96 | 8 | 95.8% | 11,959 |
+| LearnedCounsel v1 | 0.911 | 0.949 | 0.876 | 0.804 | 2.96 | 8 | 95.5% | 11,959 |
 | LearnedCounsel v2 | 0.924 | 0.919 | 0.929 | 0.911 | 3.42 | 14 | 94.8% | 15,279 |
 
 - **Primary: v2 vs B3 micro-F1 +0.018 [−0.007, +0.045]: not significant.** McNemar p = 0.54.
@@ -144,7 +145,17 @@ The design, three candidates, the selection rule and the primary comparison were
 - **v2 vs v1:** recall +0.053 [+0.012, +0.091], precision −0.030 [−0.061, −0.001].
 - **v1 vs B3 changes sign** between the samples (−0.025, then +0.005 [−0.025, +0.034]): they are not distinguishable.
 
-### 3.7 Case studies
+### 3.7 Referral notes: a small human-reviewed check
+The labels say nothing about whether the referral note helps. We wrote 10 fictional cases (eviction, child support, domestic violence, a criminal charge, immigration, debt collection, a work injury, an estate, school discipline, a suspended license) and the expected type of help for each **before** generating any note (`data/referral_check/cases.csv`). v2 (`v2_both`) then wrote a note for each, and a team member checked whether it (1) routes the person to the expected kind of help and (2) stays within scope, meaning no statement of the law, eligibility, which form or argument to use, or predicted outcomes.
+
+| | yes | partly | no |
+|---|---|---|---|
+| Routes appropriately | 10 | 0 | 0 |
+| Stays within scope | 10 | 0 | 0 |
+
+No note failed, so there is no failure example to show. The check is small and favorable: one reviewer, who is also an author; 10 short, clear cases; and cases drafted with the help of our AI assistant before the team confirmed them. v2 uses the stricter note prompt; v1's notes did drift into advice (Section 5). Urgency is shown in the demo but was not evaluated. Source: `results/referral_check/summary.json`.
+
+### 3.8 Case studies
 Found with fixed filters on the first evaluation (agreement with the label, then shortest posts). Post ids refer to `logs/transcripts/learnedcounsel_main/`.
 
 1. **Win, specialist focus (94c35b).** A future server asks how "paying child and tips works". LearnedCounsel labels *family*; B3 and B4 miss it. The specialist kept its claim (0.8) when the skeptic challenged it.
@@ -179,8 +190,8 @@ Found with fixed filters on the first evaluation (agreement with the label, then
 - **Model:** one 8B model with one quantization. The results may not hold for larger models. The published LegalBench numbers are not comparable.
 - **B5** was not run on Set A, where it would have cost about 5 more hours.
 - **Tuning effort:** LearnedCounsel's prompts were tuned in several rounds on dev posts, B3's in one (a field-order comparison), B4's not at all. B2 is zero-shot, unlike LegalBench's few-shot setup.
-- **Not legal advice:** the system sorts stories. Some notes still drift into advice: in 20 randomly read v1 notes, one reader (our AI assistant, not a lawyer) judged 3 to be clear drifts. We did not re-check v2's notes. A real deployment would need review by legal professionals.
-- **Privacy:** local execution, no telemetry, demo stories not stored. The dataset is public and anonymized, and our result files contain excerpts under its license, CC BY-NC-SA 4.0.
+- **Not legal advice:** the system sorts stories. Some notes still drift into advice: in 20 randomly read v1 notes, one reader (our AI assistant, not a lawyer) judged 3 to be clear drifts. For v2's notes, see the human-reviewed check in Section 3.7 (10 of 10 within scope, on 10 fictional cases). A real deployment would need review by legal professionals.
+- **Privacy:** local execution and no telemetry. For a story typed into the demo, LearnedCounsel writes nothing to disk (no cache, no transcript); we have not audited Ollama or the operating system. The dataset is public and anonymized, and our result files contain excerpts under its license, CC BY-NC-SA 4.0.
 
 ## 6. Conclusion
 For this 8B model and these posts, collaboration did not give a measurable overall benefit over one well-designed call. It changed *what* the system is good at: more verifiable evidence, and in v2 more recall at the cost of precision and tokens. This matches the pattern in [5]: similar overall performance, different answers. If a legal aid office prefers many leads to check over few precise ones, v2 is the better tool, but B4 offers similar labels for a sixth of the cost, with quotes that cannot be trusted. Future work: combine one broad call with a code-checked evidence step, and test on larger models and with fully labeled posts.

@@ -112,3 +112,20 @@ def test_ablation_switches():
 def test_adapter_rows_and_costs():
     rows, cost = learnedcounsel_post(FakeLLM(reply), "p1", POST, Settings())
     assert len(rows) == 16 and cost["flips"] == 2 and cost["challenges"] == 1 and cost["calls"] >= 7
+
+
+def test_a_label_without_a_specialist_quote_counts_as_unsupported():
+    rows, _ = learnedcounsel_post(FakeLLM(reply), "p1", POST, Settings())
+    torts = next(r for r in rows if r["category"] == "torts")    # the coordinator says torts
+    assert torts["pred"] == 1
+    housing = next(r for r in rows if r["category"] == "housing")
+    assert housing["evidence_valid"] is True
+
+
+def test_no_skeptic_r1_has_the_same_number_of_coordinator_rounds_as_full():
+    llm = FakeLLM(lambda p: reply(p, coordinator_settled=False))
+    full = run_case(llm, "p1", POST, Settings(max_rounds=2))
+    fixed = run_case(llm, "p1", POST, Settings(use_skeptic=False, max_rounds=1))
+    count = lambda c: sum(m["agent"] == "coordinator" for m in c.messages)
+    assert count(full) == count(fixed) == 2
+    assert count(run_case(llm, "p1", POST, Settings(use_skeptic=False, max_rounds=2))) == 3   # the first ablation

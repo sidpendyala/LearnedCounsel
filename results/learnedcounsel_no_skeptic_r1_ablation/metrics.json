@@ -1,0 +1,437 @@
+{
+  "system": "learnedcounsel",
+  "variant": "no_skeptic_r1",
+  "run_name": "learnedcounsel_no_skeptic_r1_ablation",
+  "set": "ablation",
+  "cost": {
+    "calls_per_post": 7.833333333333333,
+    "tokens_in_per_post": 8279.516666666666,
+    "tokens_out_per_post": 1948.0166666666667,
+    "latency_s_per_post": 100.59866666666667,
+    "total_calls": 470.0,
+    "total_tokens_in": 496771.0,
+    "total_tokens_out": 116881.0,
+    "total_latency_s": 6035.92,
+    "n_posts": 60
+  },
+  "concurrency": 2,
+  "on_battery": {
+    "start": false,
+    "end": false
+  },
+  "wall_seconds_live": 321.08544874191284,
+  "per_post_means": {
+    "invalid_messages": 0.0,
+    "repair_retries": 0.0,
+    "evidence_retries": 0.5666666666666667,
+    "first_try_evidence_valid": 2.25,
+    "first_try_evidence_total": 2.816666666666667,
+    "specialists_called": 2.466666666666667,
+    "consults": 0.26666666666666666,
+    "challenges": 0.0,
+    "possible_misses": 0.0,
+    "reopens": 1.2666666666666666,
+    "scout_questions": 0.0,
+    "flips": 0.55,
+    "rounds": 0.5333333333333333,
+    "coordinator_failed": 0.0
+  },
+  "llm_stats": {
+    "calls": 470,
+    "cached_calls": 432,
+    "tokens_in": 496771,
+    "tokens_out": 116881,
+    "model_seconds": 6035.894415616989,
+    "live_seconds": 629.5398745536804,
+    "repair_retries": 0,
+    "invalid_after_retry": 0,
+    "ctx_warnings": 0
+  },
+  "posts_with_invalid_output": 0,
+  "evidence_validity_rate": 0.9347826086956522,
+  "debate": {
+    "challenge": {
+      "count": 0,
+      "per_post": 0.0,
+      "flips": 0,
+      "flip_rate": null,
+      "flips_vs_known_labels": {
+        "correct": 0,
+        "incorrect": 0,
+        "unknown": 0
+      }
+    },
+    "possible_miss": {
+      "count": 0,
+      "per_post": 0.0,
+      "flips": 0,
+      "flip_rate": null,
+      "flips_vs_known_labels": {
+        "correct": 0,
+        "incorrect": 0,
+        "unknown": 0
+      }
+    },
+    "reopen": {
+      "count": 76,
+      "per_post": 1.2666666666666666,
+      "flips": 33,
+      "flip_rate": 0.4342105263157895,
+      "flips_vs_known_labels": {
+        "correct": 7,
+        "incorrect": 1,
+        "unknown": 25
+      }
+    },
+    "scout_add": {
+      "count": 0,
+      "per_post": 0.0,
+      "flips": 0,
+      "flip_rate": null,
+      "flips_vs_known_labels": {
+        "correct": 0,
+        "incorrect": 0,
+        "unknown": 0
+      }
+    },
+    "scout_drop": {
+      "count": 0,
+      "per_post": 0.0,
+      "flips": 0,
+      "flip_rate": null,
+      "flips_vs_known_labels": {
+        "correct": 0,
+        "incorrect": 0,
+        "unknown": 0
+      }
+    },
+    "skeptic_items_dropped": 0,
+    "coordinator_overrides": {
+      "count": 2,
+      "vs_known_labels": {
+        "correct": 1,
+        "incorrect": 0,
+        "unknown": 1
+      }
+    },
+    "consults": {
+      "count": 16,
+      "posts_with_consult": 14,
+      "final_positives_in_consulted_areas": {
+        "correct": 1,
+        "incorrect": 0,
+        "unknown": 2
+      }
+    },
+    "stages": {
+      "round0_specialists": {
+        "n": 185,
+        "accuracy": 0.8216216216216217,
+        "precision": 0.9468085106382979,
+        "recall": 0.7606837606837606,
+        "f1": 0.8436018957345972,
+        "tp": 89,
+        "fp": 5,
+        "fn": 28
+      },
+      "after_debate": {
+        "n": 185,
+        "accuracy": 0.8540540540540541,
+        "precision": 0.9411764705882353,
+        "recall": 0.8205128205128205,
+        "f1": 0.8767123287671232,
+        "tp": 96,
+        "fp": 6,
+        "fn": 21
+      },
+      "final_coordinator": {
+        "n": 185,
+        "accuracy": 0.8594594594594595,
+        "precision": 0.941747572815534,
+        "recall": 0.8290598290598291,
+        "f1": 0.8818181818181818,
+        "tp": 97,
+        "fp": 6,
+        "fn": 20
+      }
+    },
+    "positive_claim_confidences": {
+      "0.6": 1,
+      "0.8": 32,
+      "0.9": 1,
+      "1.0": 127
+    }
+  },
+  "set_a": {
+    "n_items": 5,
+    "n_items_in_set": 240,
+    "mean_accuracy": 1.0,
+    "overall": {
+      "n": 5,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 5,
+      "fp": 0,
+      "fn": 0
+    },
+    "per_category": {
+      "consumer": {
+        "n": 1,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "divorce": {
+        "n": 1,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "domestic_violence": {
+        "n": 1,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "education": {
+        "n": 1,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "torts": {
+        "n": 1,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      }
+    }
+  },
+  "set_b": {
+    "n_posts": 60,
+    "n_known_entries": 185,
+    "micro_precision": 0.941747572815534,
+    "micro_recall": 0.8290598290598291,
+    "micro_f1": 0.8818181818181818,
+    "macro_f1": 0.862883008480299,
+    "macro_f1_categories": 14,
+    "exact_match": 0.6333333333333333,
+    "recall_by_known_positives": {
+      "1": 1.0,
+      "2": 0.78,
+      "3+": 0.8085106382978723
+    },
+    "per_category": {
+      "business": {
+        "n": 7,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 5,
+        "fp": 0,
+        "fn": 0
+      },
+      "consumer": {
+        "n": 13,
+        "accuracy": 0.5384615384615384,
+        "precision": 0.8333333333333334,
+        "recall": 0.5,
+        "f1": 0.625,
+        "tp": 5,
+        "fp": 1,
+        "fn": 5
+      },
+      "courts": {
+        "n": 8,
+        "accuracy": 0.75,
+        "precision": 1.0,
+        "recall": 0.7142857142857143,
+        "f1": 0.8333333333333333,
+        "tp": 5,
+        "fp": 0,
+        "fn": 2
+      },
+      "crime": {
+        "n": 8,
+        "accuracy": 0.875,
+        "precision": 1.0,
+        "recall": 0.8333333333333334,
+        "f1": 0.9090909090909091,
+        "tp": 5,
+        "fp": 0,
+        "fn": 1
+      },
+      "divorce": {
+        "n": 8,
+        "accuracy": 0.75,
+        "precision": 0.8333333333333334,
+        "recall": 0.8333333333333334,
+        "f1": 0.8333333333333334,
+        "tp": 5,
+        "fp": 1,
+        "fn": 1
+      },
+      "domestic_violence": {
+        "n": 9,
+        "accuracy": 0.7777777777777778,
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1": 0.8571428571428571,
+        "tp": 6,
+        "fp": 0,
+        "fn": 2
+      },
+      "education": {
+        "n": 3,
+        "accuracy": 0.3333333333333333,
+        "precision": 0.3333333333333333,
+        "recall": 1.0,
+        "f1": 0.5,
+        "tp": 1,
+        "fp": 2,
+        "fn": 0
+      },
+      "employment": {
+        "n": 9,
+        "accuracy": 0.7777777777777778,
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "f1": 0.8,
+        "tp": 4,
+        "fp": 0,
+        "fn": 2
+      },
+      "estates": {
+        "n": 1,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "family": {
+        "n": 27,
+        "accuracy": 0.9259259259259259,
+        "precision": 0.9444444444444444,
+        "recall": 0.9444444444444444,
+        "f1": 0.9444444444444444,
+        "tp": 17,
+        "fp": 1,
+        "fn": 1
+      },
+      "health": {
+        "n": 7,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      "housing": {
+        "n": 47,
+        "accuracy": 0.9787234042553191,
+        "precision": 0.9333333333333333,
+        "recall": 1.0,
+        "f1": 0.9655172413793104,
+        "tp": 14,
+        "fp": 1,
+        "fn": 0
+      },
+      "torts": {
+        "n": 23,
+        "accuracy": 0.7391304347826086,
+        "precision": 1.0,
+        "recall": 0.6842105263157895,
+        "f1": 0.8125000000000001,
+        "tp": 13,
+        "fp": 0,
+        "fn": 6
+      },
+      "traffic": {
+        "n": 15,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 10,
+        "fp": 0,
+        "fn": 0
+      }
+    }
+  },
+  "ci": {
+    "set_a": {
+      "mean_accuracy": {
+        "value": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "set_b": {
+      "micro_f1": {
+        "value": 0.8818181818181818,
+        "ci95": [
+          0.8340441501953463,
+          0.9223744292237442
+        ]
+      },
+      "micro_precision": {
+        "value": 0.941747572815534,
+        "ci95": [
+          0.9,
+          0.9802028732284993
+        ]
+      },
+      "micro_recall": {
+        "value": 0.8290598290598291,
+        "ci95": [
+          0.7569971556277936,
+          0.8938159462219196
+        ]
+      },
+      "macro_f1": {
+        "value": 0.8628830084802991,
+        "ci95": [
+          0.8036560501963826,
+          0.9270565450771616
+        ]
+      },
+      "exact_match": {
+        "value": 0.6333333333333333,
+        "ci95": [
+          0.5166666666666667,
+          0.75
+        ]
+      }
+    }
+  }
+}
