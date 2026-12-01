@@ -40,7 +40,7 @@ The two smallest tasks are `education` (56 rows) and `benefits` (66 rows).
 
 ## Set A (standard binary, comparable to LegalBench)
 - **Size:** 15 items per category, stratified as 8 Yes and 7 No, with seed 448. That's **240 items** covering **230 unique posts**.
-  - The spec started at 25 per category (400 items). That was cut to 15 after the M2 speed benchmark, to fit the 12-hour compute budget; see NOTES.md.
+  - The spec started at 25 per category (400 items). That was cut to 15 after the M2 speed benchmark, to fit the 12-hour compute budget.
 - **File:** `data/processed/set_a.csv`, with columns `item_id, post_id, category, text, label`.
 
 ## Set B (multi-label, masked)
@@ -101,4 +101,4 @@ These line up with the confusable pairs in the spec (divorce/family, courts/crim
 
 ## Citations
 - Guha, N., et al. (2023). *LegalBench: A Collaboratively Built Benchmark for Measuring Legal Reasoning in Large Language Models.* NeurIPS 2023 Datasets and Benchmarks Track.
-- Learned Hands and LIST: Stanford Legal Design Lab and Suffolk LIT Lab, https://learnedhands.law.stanford.edu (verified references: `report/REFERENCES.md`).
+- Learned Hands and LIST: Stanford Legal Design Lab and Suffolk LIT Lab, https://learnedhands.law.stanford.edu.

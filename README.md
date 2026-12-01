@@ -14,7 +14,7 @@ LearnedCounsel reads a person's story and outputs (1) which of 16 legal issue ca
 - An improved version (v2), tested once on 90 fresh posts, found more of the known issues than the single call (recall 0.929 vs 0.853), but it also labels more and is less precise (0.919 vs 0.967). Its micro-F1 advantage (+0.018) is not significant.
 - A single prompt that runs the same workflow (B4) matched v2 at a sixth of the tokens, but only 62% of its quotes are really in the post, against 95% for v2.
 
-Details: `report/REPORT_DRAFT.md`, figures in `figures/`, running log in `NOTES.md`.
+Details: `report.pdf`, figures in `figures/`.
 
 ## Setup (Windows, Git Bash; NVIDIA GPU with 8 GB)
 1. Install [Ollama](https://ollama.com) (reported runs: 0.40.17; the last fixes and demo presets: 0.40.19) and Python 3.11. No accounts, API keys or cloud models are used.
@@ -56,4 +56,4 @@ Runs are resumable (LLM calls are cached in `cache/`, which is not in git) and s
 | `src/figures.py`, `app.py`, `prompts/` | Figures; demo; every prompt as editable Markdown |
 
 ## Data, license, privacy
-Posts come from the Learned Hands tasks of LegalBench (Guha et al., 2023), license **CC BY-NC-SA 4.0**; see `data/DATA_CARD.md`. Files in `results/` and `figures/` contain short excerpts of these posts and are shared under the same license. For a story typed into the demo, LearnedCounsel writes nothing to disk (no cache, no transcript); Ollama and the operating system were not audited. Streamlit's usage statistics are off. References: `report/REFERENCES.md`.
+Posts come from the Learned Hands tasks of LegalBench (Guha et al., 2023), license **CC BY-NC-SA 4.0**; see `data/DATA_CARD.md`. Files in `results/` and `figures/` contain short excerpts of these posts and are shared under the same license. For a story typed into the demo, LearnedCounsel writes nothing to disk (no cache, no transcript); Ollama and the operating system were not audited. Streamlit's usage statistics are off.

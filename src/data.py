@@ -131,7 +131,7 @@ def main():
     stats = overlap_stats(test, set_b, set_a, cats)
     stats["train_rows"] = len(train)
 
-    # Evaluation samples sized to the compute budget (see NOTES.md, M2)
+    # Evaluation samples sized to the compute budget (M2 speed benchmark)
     set_b_sample = stratified_sample(eval_pool, cfg["data"]["set_b_sample"], cfg["seed"])
     ablation = stratified_sample(set_b_sample, cfg["data"]["ablation_subset"], cfg["seed"])
     all_posts = set(set_a["post_id"]) | set(set_b_sample["post_id"])
