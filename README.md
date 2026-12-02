@@ -24,7 +24,7 @@ Final Project | Fall 2026
 | **Siddharth Pendyala** | **Team Leader** |
 | **Palash Doshi** | **Team Member** |
 
-[Research Report](report/REPORT_DRAFT.md) ·
+[Research Report](report.pdf) ·
 [Architecture](#system-architecture) ·
 [Results](#experimental-results) ·
 [Local Demo](#local-interactive-demonstration) ·
