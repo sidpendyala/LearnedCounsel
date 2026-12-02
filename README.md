@@ -24,7 +24,7 @@ Final Project | Fall 2026
 | **Siddharth Pendyala** | **Team Leader** |
 | **Palash Doshi** | **Team Member** |
 
-[Research Report](report.pdf) ·
+[Final Research Report (PDF)](report.pdf) ·
 [Architecture](#system-architecture) ·
 [Results](#experimental-results) ·
 [Local Demo](#local-interactive-demonstration) ·
@@ -139,6 +139,7 @@ model-provider accounts are required.
 - [Lessons Learned](#lessons-learned)
 - [Limitations and Future Work](#limitations-and-future-work)
 - [Data, License and Privacy](#data-license-and-privacy)
+- [Conclusion](#conclusion)
 - [Research Team](#research-team)
 - [References](#references)
 
@@ -541,7 +542,9 @@ classification performance and evidence reliability.
 | Precision | -0.048 |
 
 The observed micro-F1 improvement is not statistically
-significant.
+significant (95% paired bootstrap confidence interval:
+[-0.007, +0.045]). The recall improvement has a
+95% interval of [+0.036, +0.117].
 
 The results therefore do not establish that V2 is
 a universally superior classifier.
@@ -552,15 +555,19 @@ evidence reliability and computational cost.
 
 ### Experimental Visualizations
 
-The complete experimental figures are available in
-the [`figures/`](figures/) directory.
+![Fresh V2 evaluation results](figures/fig9_v2_test.png)
+
+*Recorded evaluation on 90 previously unused posts.*
+
+Additional experimental figures are available in the
+[`figures/`](figures/) directory.
 
 Recorded experimental outputs are available in
 [`results/`](results/).
 
 The detailed statistical analysis and interpretation
 can be found in the
-[Research Report](report/REPORT_DRAFT.md).
+[Final Research Report (PDF)](report.pdf).
 
 ---
 
@@ -613,10 +620,13 @@ require a cloud-based inference service.
 
 ### Demonstration Features
 
-- Enter a natural-language description of a legal problem.
+- Choose a fictional preset story or enter a
+  natural-language description of a legal problem.
 - Select either LearnedCounsel V1 or V2.
 - Identify potentially relevant legal categories.
-- View supporting quotations.
+- View highlighted supporting quotations and the
+  case file as agents work.
+- Inspect intermediate agent messages and decisions.
 - Review the estimated urgency level.
 - Receive a short referral note.
 - Compare the behavior of the two architectures.
@@ -655,9 +665,12 @@ The Streamlit demonstration is used to showcase the
 working implementation and compare V1 with V2.
 
 > [!NOTE]
-> The demo requires local model inference. Processing
-> time depends on the available hardware, selected
-> architecture and complexity of the input.
+> Fictional presets can reuse saved model responses
+> when available; the application identifies cached
+> responses. Presets are not benchmark examples.
+> A custom story requires local model inference,
+> and its processing time depends on the hardware,
+> architecture and input complexity.
 
 ---
 
@@ -832,7 +845,6 @@ LearnedCounsel/
 ├── data/                # Dataset documentation and processing
 ├── figures/             # Experimental graphs and diagrams
 ├── prompts/             # Role-specific agent prompts
-├── report/              # Research report and references
 ├── results/             # Saved experimental results
 ├── scripts/             # Experiment reproduction scripts
 │
@@ -854,7 +866,7 @@ LearnedCounsel/
 ├── app.py               # Local Streamlit demonstration
 ├── config.yaml          # System and experiment settings
 ├── requirements.txt     # Python dependencies
-├── NOTES.md             # Development and experiment notes
+├── report.pdf           # Final research report and references
 └── README.md            # Project documentation
 ```
 
@@ -862,14 +874,12 @@ LearnedCounsel/
 
 | Resource | Description |
 |---|---|
-| [Research Report](report/REPORT_DRAFT.md) | Detailed design, methodology and experimental findings |
+| [Final Research Report (PDF)](report.pdf) | Detailed design, methodology and experimental findings |
 | [Dataset Card](data/DATA_CARD.md) | Dataset preparation and limitations |
 | [Experimental Results](results/) | Recorded evaluation outputs |
 | [Figures](figures/) | Experimental graphs and visualizations |
-| [Development Notes](NOTES.md) | Implementation decisions and observations |
 | [Agent Prompts](prompts/) | Editable instructions for individual agents |
 | [Unit Tests](tests/) | Automated software testing |
-| [References](report/REFERENCES.md) | Academic references |
 
 ---
 
@@ -1102,8 +1112,8 @@ helps, where it fails and what it costs.
 6. [Streamlit](https://streamlit.io/) —
    Interactive application framework.
 
-The complete project bibliography is available in
-[`report/REFERENCES.md`](report/REFERENCES.md).
+The complete project bibliography is included in the
+[final research report (PDF)](report.pdf).
 
 ### Project Name
 
